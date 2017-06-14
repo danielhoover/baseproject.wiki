@@ -72,3 +72,18 @@ AddressModel::saveAddress($data);
 ```
 
 übergeben. D.h. auch hier müssen wir nur sicherstellen, dass diese Methoden unser "email" berücksichtigen. Wir prüfen beide Methoden nacheinander. Navigieren zur Implementierung der Methode AddressModel::createNewAddress indem wir mit dem Cursor auf die Methode "createNewAddress" gehen und STRG + B (Mac CMD + B) drücken.
+
+Hier stellen wir fest, dass email leider fehlt und wir somit gezwungen sind einerseits email anzugeben und als letzten Parameter der VALUES auch den Wert von email mit übergeben.
+
+```php
+$sql = "INSERT INTO address(userId,firstname,lastname,street,zip,city,email) VALUES('".$db->escapeString($data['userId'])."','".$db->escapeString($data['firstname'])."','".$db->escapeString($data['lastname'])."','".$db->escapeString($data['street'])."','".$db->escapeString($data['zip'])."','".$db->escapeString($data['city'])."','".$db->escapeString($data['email'])."')";
+```
+Damit hätten wir erledigt, dass das Feld beim erzeugen von neuen Adressen berücksichtigt wird erledigt.
+
+Jetzt wollen wir noch prüfen ob es beim speichern berücksichtigt wird. In der gleichen Datei includes/models/AddressModel.php in der Zeile 54 ist die Implementierung vom speichern von Werten. Ein Blick auf das SQL Statement zeigt, dass auch leider hier noch nicht berücksichtigt wurde. Das heißt wir müssen email hinzufügen:
+
+```php
+		$sql = "UPDATE address SET firstname='".$db->escapeString($data['firstname'])."',lastname='".$db->escapeString($data['lastname'])."',street='".$db->escapeString($data['street'])."',zip='".$db->escapeString($data['zip'])."',city='".$db->escapeString($data['city'])."',email='".$db->escapeString($data['email'])."' WHERE id=".intval($data['id']);
+```
+
+Glückwunsch! Jetzt müssten wir nur noch Testen, ob unsere Änderungen auch funktioniert haben. Glückwunsch - Sie haben Schritt 1 geschafft!

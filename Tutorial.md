@@ -117,4 +117,27 @@ Bennenen Sie die kopierte Datei IndexController.php bitte AddressDetailControlle
 
 Als $viewFileName nehmen wir nicht "index" sondern "addressdetail" wie wir uns das schon für Schritt 3 überlegt haben. $loginRequired = true lassen wir so - immerhin wollen wir nicht, dass jemand der nicht angemeldet ist einen Adressdatensatz zu sehen bekommt.
 
-In der Methode run passen wir noch den title an zu Adressdetail.
+In der Methode run passen wir noch den title an zu Adressdetail. username lassen wir so. Die letzte Zeile in der Methode run ändern wir noch ab sodass wir dort $this->view->address = AddressModel::getAddressById($id); stehen haben.
+
+```php
+<?php
+
+/**
+ * @author Daniel Hoover <https://github.com/danielhoover>
+ */
+class AddressDetailController extends Controller
+{
+	protected $viewFileName = "addressdetail"; //this will be the View that gets the data...
+	protected $loginRequired = true;
+
+
+	public function run()
+	{
+		$this->view->title = "Adressdetails";
+		$this->view->username = $this->user->username;
+
+		$this->view->address = AddressModel::getAddressById($id);
+	}
+
+}
+```

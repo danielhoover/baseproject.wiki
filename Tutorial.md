@@ -23,4 +23,22 @@ selbst erweitern - aber wir sind faul und klicken uns über die Oberfläche von 
 
 ### Das Feld im Bearbeiten und Neu View mit ausgeben
 
-Damit wir das Feld im View ausgeben können benötigen wir diese Information auch vom Model.
+Damit wir das Feld im View ausgeben können benötigen wir diese Information auch vom Model. Wir gehen aber erstmal davon aus, dass wir diese Information hätten und fügen einfach das Feld unserem Formular im View unter includes/views/address.php nach dem Feld von Ort hinzu.
+
+```html
+[...]
+<div class="form-group">
+	<label for="city">Ort:</label>
+	<input type="text" name="city" class="form-control" id="city" value="<?php echo $this->city; ?>">
+</div>
+<!-- das neue Feld: -->
+<div class="form-group">
+	<label for="email">Email:</label>
+	<input type="email" name="email" class="form-control" id="email" value="<?php echo $this->email; ?>">
+</div>
+[...]
+```
+
+In der gleichen Datei könnten wir im JavaScript unser Feld bei requiredFields mit aufnehmen sofern wir aus dem Feld ein Pflichtfeld machen wollen würden. Wollen wir aber nicht. Es soll optional bleiben. Zufälligerweise ist der Bearbeiten und Neu View genau der gleiche, dass heißt wir haben mit dem einen Feld das wir hinzugefügt haben gleich zwei Dinge auf einmal erledigt. Fehlt nur noch, dass im letzten Schritt der Wert in der Datenbank gespeichert und aus der Datenbank geholt wird wenn man auf speichern klickt.
+
+### Das Model und den Controller mit der neuen Information füttern

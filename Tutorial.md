@@ -11,4 +11,4 @@ Im dritten Schritt ermöglichen wir dem angemeldeten Nutzer seine gespeicherten 
 2. Muss das Feld auch im View mit ausgegeben werden
 3. Müssen Werte die abgeschickt werden auch mit an das Model übergeben und das Model muss die Daten speichern
 
-1. phpMyAdmin aufrufen und
+1. phpMyAdmin aufrufen, die richtige Datenbank auswählen und zur Tabelle address navigieren. Dort auf Struktur klicken. Unterhalb von Struktur findet sich die Möglichkeit x Spalten (an den Anfang, das Ende, nach einem bestimmten Feld einzufügen). Natürlich könnten Sie die Tabelle auch mit einem ALTER TABLE selbst erweitern - aber wir sind faul und klicken uns über die Oberfläche von phpMyAdmin dieses SQL Statement zusammen. Wir entscheiden uns dafür 1 Spalte an das Ende der Tabelle einzufügen und klicken auf "ok". Als Namen für die Spalte vergeben wir "email" und als Datentyp wählen wir varchar aus. Die Länge des Feldes beträgt 255. Mit einem Klick auf speichern ist dieser Teilschritt abgeschlossen.

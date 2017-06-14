@@ -1,8 +1,8 @@
 Im nun folgenden Tutorial möchte ich Ihnen nahebringen wie Sie diesen Quelltext für Ihre Projektarbeit einsetzen können.
 
-Im ersten Schritt wollen wir die Adressverwaltung um ein weiteres Feld erweitern - Email. Allerdings wollen wir, dass das Feld Email kein Pflichtfeld ist.
-Im zweiten Schritt wollen wir, dass es für einen Adressdatensatz eine Detailansicht gibt. (aktuell kann man die Werte nur sehen wenn man auf bearbeiten klickt)
-Im dritten Schritt erweitern wir die Detailansicht um einen Button "[VCard](https://de.wikipedia.org/wiki/VCard) herunterladen".
+* Im ersten Schritt wollen wir die Adressverwaltung um ein weiteres Feld erweitern - Email. Allerdings wollen wir, dass das Feld Email kein Pflichtfeld ist.
+* Im zweiten Schritt wollen wir, dass es für einen Adressdatensatz eine Detailansicht gibt. (aktuell kann man die Werte nur sehen wenn man auf bearbeiten klickt)
+* Im dritten Schritt erweitern wir die Detailansicht um einen Button "[VCard](https://de.wikipedia.org/wiki/VCard) herunterladen".
 
 ## Schritt 1 - Adressverwaltung um ein weiteres Feld erweitern (Email)
 
@@ -87,3 +87,34 @@ $sql = "UPDATE address SET firstname='".$db->escapeString($data['firstname'])."'
 ```
 
 Glückwunsch! Jetzt müssten wir nur noch Testen, ob unsere Änderungen auch funktioniert haben. Glückwunsch - Sie haben Schritt 1 geschafft!
+
+## Schritt 2 - Detailansicht für einen Adressdatensatz
+
+Im Prinzip benötigen wir einen neuen View und einen neuen Controller für das vorhaben. Anschließend müssen wir nur auf diesen View verlinken. Wir denken uns einfach einen neue URL für unsere Detailansicht aus. Sagen wir, dass eine Detailansicht erreichbar ist unter der URL /adresse?id=XY wobei XY für eine Adresse der ID steht.
+
+Was ist also zu tun?
+* Eine Route für die URL /adresse definieren und hierfür einen eigenen Controller vorsehen.
+* einen neuen Controller erzeugen mit Namen AddressDetailController und implementieren
+* einen View erstellen für die Detailansicht mit Namen addressdetail.php
+
+### Route /adresse hinzufügen
+
+Wir öffnen die Datei includes/routes.php und fügen eine neue Route an das Ende hinzu:
+
+```php
+[...]
+$route['/logout.html'] = array('controller' => 'LogoutController', 'uniqueName' => 'logout');
+
+//neue Route:
+$route['/adresse'] = array('controller' => 'AddressDetailController', 'uniqueName' => 'addressdetail'); 
+```
+
+### neuen Controller erzeugen mit Namen AddressDetailController
+
+Am besten kopieren wir uns einen bestehenden Controller und benennen diesen um. Dafür nehmen wir den IndexController als Kopiervorlage.
+
+Bennenen Sie die kopierte Datei IndexController.php bitte AddressDetailController.php. Die Klasse in AddressDetailController.php muss auch noch von class IndexController extends Controller in class AddressDetailController extends Controller umbenannt werden.
+
+Als $viewFileName nehmen wir nicht "index" sondern "addressdetail" wie wir uns das schon für Schritt 3 überlegt haben. $loginRequired = true lassen wir so - immerhin wollen wir nicht, dass jemand der nicht angemeldet ist einen Adressdatensatz zu sehen bekommt.
+
+In der Methode run passen wir noch den title an zu Adressdetail.

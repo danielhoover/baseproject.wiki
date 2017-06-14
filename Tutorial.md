@@ -45,4 +45,30 @@ In der gleichen Datei könnten wir im JavaScript unser Feld bei requiredFields m
 
 Bisschen komplizierter - weil ungewohnt ist, dass ausgerechnet dieser View über AJAX und die REST Schnittstelle an die Anwendung geschickt wird. Das heißt wir müssen nicht nach einem Controller suchen, sondern nach dem REST Service. Dieser findet sich im Ordner includes/restservices/Address.php
 
-Hier sind 4 Methoden definiert die je nachdem was für eine Methode an die API geschickt wird ausgeführt (Create, Read, Update oder Delete) wird. Klickt der Nutzer auf bearbeiten oder neu, so erhält er das Formular wegen des GET Requests. In der Zeile 25 werden mit dem Aufruf der statischen Methode AddressModel::getAddressById($data['id']) bereits die Werte aus der Datenbank geholt. D.h. wir müssen nur prüfen ob das Model auch den Wert von email holt. Dafür gehen wir mit dem Cursor auf den Methodenaufruf "getAddressById" und navigieren über den PHPStorm zur Implementierung dieser Methode. In Windows mit der Tastenkombination STRG + B beim Mac mit CMD + B. Glücklicherweise steht im SQL Statement SELECT * FROM address - d.h. das automatisch sämtliche Spalten selektiert werden. Würden hier die Felder einzeln aufgezählt werden die zurückgegeben werden sollen z.B. mittels SELECT id,userId,firstname,lastname,street,zip,city FROM address dann müssten wir an die Liste noch ,email mit anfügen. Das können wir uns aber sparen. Wie schön. :-)
+Hier sind 4 Methoden definiert die je nachdem was für eine Methode an die API geschickt wird ausgeführt (Create, Read, Update oder Delete) wird. Klickt der Nutzer auf bearbeiten oder neu, so erhält er das Formular wegen des GET Requests. In der Zeile 25 innerhalb der Methode getRequest der Datei includes/restservices/Address.php werden mit dem Aufruf der statischen Methode 
+
+```php
+$dataForView = AddressModel::getAddressById($data['id']);
+```
+
+bereits die Werte aus der Datenbank geholt und mittels
+
+```php
+$view->setData((array) $dataForView);
+```
+
+an den View übergeben. D.h. wir müssen nur prüfen ob das Model auch den Wert von email holt. Dafür gehen wir mit dem Cursor auf den Methodenaufruf "**getAddressById**" und navigieren über den PHPStorm zur Implementierung dieser Methode. In Windows mit der Tastenkombination STRG + B beim Mac mit CMD + B. Glücklicherweise steht im SQL Statement SELECT * FROM address - d.h. das automatisch sämtliche Spalten selektiert werden. Würden hier die Felder einzeln aufgezählt werden die zurückgegeben werden sollen, z.B. mittels SELECT id,userId,firstname,lastname,street,zip,city FROM address dann müssten wir an die Liste noch ,email mit anfügen. Das können wir uns aber sparen. Wie schön. :-)
+
+Dann wäre das ausgeben von Werten aus der Datenbank schon abgehakt ohne, dass wir was getan hätten. Wie sieht es denn mit dem speichern der Werte aus wenn eine Adresse angelegt oder eine bestehende Adresse bearbeitet wird?
+
+Dafür müssen wir einen Blick in die Methoden createRequest (für erzeugen POST Methode) und saveRequest (fürs Speichern PUT Methode) werfen. Scheinbar wird in beiden Fällen nur geprüft ob die Pflichtfelder Werte haben und anschließend wird $data einfach komplett an die jeweiligen statischen Methoden
+
+```php
+AddressModel::createNewAddress($data);
+```
+
+```php
+AddressModel::saveAddress($data);
+```
+
+übergeben. D.h. auch hier müssen wir nur sicherstellen, dass diese Methoden unser "email" berücksichtigen. Wir prüfen beide Methoden nacheinander. Navigieren zur Implementierung der Methode AddressModel::createNewAddress indem wir mit dem Cursor auf die Methode "createNewAddress" gehen und STRG + B (Mac CMD + B) drücken.

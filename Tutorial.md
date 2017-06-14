@@ -83,7 +83,7 @@ Damit hätten wir erledigt, dass das Feld beim erzeugen von neuen Adressen berü
 Jetzt wollen wir noch prüfen ob es beim speichern berücksichtigt wird. In der gleichen Datei includes/models/AddressModel.php in der Zeile 54 ist die Implementierung vom speichern von Werten. Ein Blick auf das SQL Statement zeigt, dass auch leider hier noch nicht berücksichtigt wurde. Das heißt wir müssen email hinzufügen:
 
 ```php
-		$sql = "UPDATE address SET firstname='".$db->escapeString($data['firstname'])."',lastname='".$db->escapeString($data['lastname'])."',street='".$db->escapeString($data['street'])."',zip='".$db->escapeString($data['zip'])."',city='".$db->escapeString($data['city'])."',email='".$db->escapeString($data['email'])."' WHERE id=".intval($data['id']);
+$sql = "UPDATE address SET firstname='".$db->escapeString($data['firstname'])."',lastname='".$db->escapeString($data['lastname'])."',street='".$db->escapeString($data['street'])."',zip='".$db->escapeString($data['zip'])."',city='".$db->escapeString($data['city'])."',email='".$db->escapeString($data['email'])."' WHERE id=".intval($data['id']);
 ```
 
 Glückwunsch! Jetzt müssten wir nur noch Testen, ob unsere Änderungen auch funktioniert haben. Glückwunsch - Sie haben Schritt 1 geschafft!

@@ -90,7 +90,7 @@ Glückwunsch! Jetzt müssten wir nur noch Testen, ob unsere Änderungen auch fun
 
 ## Schritt 2 - Detailansicht für einen Adressdatensatz
 
-Im Prinzip benötigen wir einen neuen View und einen neuen Controller für das vorhaben. Anschließend müssen wir nur auf diesen View verlinken. Wir denken uns einfach einen neue URL für unsere Detailansicht aus. Sagen wir, dass eine Detailansicht erreichbar ist unter der URL /adresse?id=XY wobei XY für eine Adresse der ID steht.
+Im Prinzip benötigen wir einen neuen View und einen neuen Controller für das vorhaben. Anschließend müssen wir nur auf diesen View verlinken. Wir denken uns einfach einen neue URL für unsere Detailansicht aus. Sagen wir, dass eine Detailansicht erreichbar ist unter der URL /adresse?id=XY wobei XY für eine ID der Tabelle Adresse steht.
 
 Was ist also zu tun?
 * Eine Route für die URL /adresse definieren und hierfür einen eigenen Controller vorsehen.
@@ -113,7 +113,7 @@ $route['/adresse'] = array('controller' => 'AddressDetailController', 'uniqueNam
 
 Am besten kopieren wir uns einen bestehenden Controller und benennen diesen um. Dafür nehmen wir den IndexController als Kopiervorlage.
 
-Bennenen Sie die kopierte Datei IndexController.php bitte AddressDetailController.php. Die Klasse in AddressDetailController.php muss auch noch von class IndexController extends Controller in class AddressDetailController extends Controller umbenannt werden.
+Benennen Sie die kopierte Datei IndexController.php bitte AddressDetailController.php. Die Klasse in AddressDetailController.php muss auch noch von class IndexController extends Controller in class AddressDetailController extends Controller umbenannt werden.
 
 Als $viewFileName nehmen wir nicht "index" sondern "addressdetail" wie wir uns das schon für Schritt 3 überlegt haben. $loginRequired = true lassen wir so - immerhin wollen wir nicht, dass jemand der nicht angemeldet ist einen Adressdatensatz zu sehen bekommt.
 
@@ -141,3 +141,66 @@ class AddressDetailController extends Controller
 
 }
 ```
+Wir nutzen aktuell eine Variable $id aus dem "nichts". Die hat aktuell noch keinen Wert. Wenn eine Id gesetzt ist, dann soll überhaupt erst ein Wert für $this->view->address gesetzt werden. Parameter über GET bekommen wir über die vordefinierte Variable $_GET. Es gibt eine Funktion isset() von PHP die für uns überprüft ob eine Variable gesetzt ist. Die nehmen wir her.
+
+```php
+<?php
+
+/**
+ * @author Daniel Hoover <https://github.com/danielhoover>
+ */
+class AddressDetailController extends Controller
+{
+	protected $viewFileName = "addressdetail"; //this will be the View that gets the data...
+	protected $loginRequired = true;
+
+
+	public function run()
+	{
+		$this->view->title = "Adressdetails";
+		$this->view->username = $this->user->username;
+
+		if(isset($_GET['id']))
+		{
+			$id = $_GET['id'];
+			$this->view->address = AddressModel::getAddressById($id);
+		}
+	}
+
+}
+```
+
+Jetzt sollten wir vielleicht noch verhindern, dass ein Nutzer einfach den GET Parameter verändert und so durch Zufall zugriff auf eine Adresse erhalten würde, die nicht seine ist. Wir wissen ja welche Id der aktuell angemeldete Nutzer hat und bei der Adresse ist eine userId gespeichert. Wenn die nicht zusammenpassen, dann setzen wir $this->view->address wieder auf null - und somit glaubt der view, dass entweder keine Id oder eine ungültige Id übergeben worden ist.
+
+```php
+<?php
+
+/**
+ * @author Daniel Hoover <https://github.com/danielhoover>
+ */
+class AddressDetailController extends Controller
+{
+	protected $viewFileName = "addressdetail"; //this will be the View that gets the data...
+	protected $loginRequired = true;
+
+
+	public function run()
+	{
+		$this->view->title = "Adressdetails";
+		$this->view->username = $this->user->username;
+
+		if(isset($_GET['id']))
+		{
+			$id = $_GET['id'];
+			$this->view->address = AddressModel::getAddressById($id);
+			if($this->view->address !== null && $this->view->address->userId != $this->user->id)
+			{
+				$this->view->address = null;
+			}
+		}
+	}
+
+}
+```
+
+Das müsste reichen um den View mit Daten versorgt und das ganze vor fremden Zugriff geschützt zu haben. Als nächstes muss nur noch der View erstellt und irgendwo ein Link auf diesen neue URL gesetzt werden.

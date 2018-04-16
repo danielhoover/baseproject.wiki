@@ -204,3 +204,193 @@ class AddressDetailController extends Controller
 ```
 
 Das müsste reichen um den View mit Daten versorgt und das ganze vor fremden Zugriff geschützt zu haben. Als nächstes muss nur noch der View erstellt und irgendwo ein Link auf diesen neue URL gesetzt werden.
+
+## Schritt 3 - Detailansicht um einen Button "[VCard](https://de.wikipedia.org/wiki/VCard) herunterladen" erweitern
+
+Das ist ein stark backendlastiger Schritt. Nachdem die serverseitige Programmierung (also das Backend) erst im vierten Semester gefordert wird können Sie an dieser Stelle aufhören. Sollten Sie allerdings die Aufgabenstellung sehr interessieren dürfen Sie natürlich auch gerne weiterlesen:
+
+Folgendes müssen wir grundsätzlich machen:
+1. verstehen was eine VCard eigentlich ist
+2. uns eine URL ausdenken die wir für den VCard Download nutzen
+3. diese URL in den Routen hinzufügen und uns einen neuen Controller erstellen der für diesen VCard Download zuständig ist
+4. im neuen VCardDownloadController prüfen ob eine gültige ID übergeben wurde (falls nein -> Fehlermeldung)
+5. prüfen ob der betreffende Nutzer überhaupt die VCard herunterladen darf (falls nein -> Fehlermeldung)
+6. Sofern bisher keine Fehlermeldung erzeugt wurde den VCard String zusammenbauen
+7. Uns einen Dateinamen überlegen
+8. Den String so zurückgeben, dass ein Dateidownload vom Browser angestoßen wird
+9. Button in der Detailansicht hinzufügen und Link auf Download setzen
+
+### 1. verstehen was eine VCard eigentlich ist
+
+Grundsätzlich ist eine VCard eine digitale Visitenkarte. Viele Mailprogramme (aber auch Smartphones) sind in der Lage solche Visitenkarten direkt zu den Kontakten hinzuzufügen.
+
+Wir haben ja bereits Adressdaten die sich wunderbar als Visitenkartendaten für so eine VCard eignen würden. Zunächst muss man verstehen was das VCard Format eigentlich ist. Es ist eine Art String der auf eine besondere Art und Weise geschrieben wird um darzustellen welches Datum was genau eigentlich ist. Ein solcher String beginnt mit BEGIN:VCARD in der folgenden Zeile steht dann die Versionsnummer des VCard Formats z.B.: VERSION:4.0 anschließend folgen in beliebiger Reihenfolge Datenfelder. Abschießen muss der String mit END:VCARD.
+
+Also strukturell in etwa so:
+
+```
+BEGIN:VCARD
+VERSION:4.0
+EIGENSCHAFT[;PARAMETER]:Attribut[;Attribut]
+END:VCARD
+```
+### 2. uns eine URL ausdenken die wir für den VCard Download nutzen
+
+Gut - da ist Kreativität gefordert. Naheliegend wäre sowas wie
+
+```
+download?id=xy
+```
+
+Wobei xy natürlich für eine beliebige numerische ID steht. Denkbar wäre natürlich auch etwas wie downloadVCard?id=xy oder letsDownloadThisAwesomeVCardNow?id=xy. Letztlich ist es egal was Sie sich da für eine tolle URL ausdenken. Für das aktuelle Beispiel bleiben wir jetzt mal bei download als URL. Sie können natürlich auch eine andere URL nehmen, müssen dann aber bitte an den Stellen wo download als URL vorkommt entsprechend Ihre URL verwenden.
+
+### 3. diese URL in den Routen hinzufügen und uns einen neuen Controller erstellen der für diesen VCard Download zuständig ist
+
+Wir öffnen die Datei includes/routes.php und erstellen einen neuen Eintrag damit wir sagen: es gibt eine URL "download" und wenn jemand diese URL aufruft, dann ist der Controller VCardDownloadController zuständig (den wir uns gerade ausgedacht aber noch nicht erstellt haben). Als uniqueName vergeben wir noch einen Namen. Der ist aber ziemlich egal, da wir nicht vorhaben im View besonders auf die Tatsache zu reagieren, dass wir uns auf der Seite des VCardDownloads befinden.
+
+```php
+
+$route['/download'] = array('controller' => 'VCardDownloadController', 'uniqueName' => 'vcarddownload');
+
+```
+
+Jetzt kopieren wir uns die bestehende Datei includes/controllers/IndexController.php und benennen diese in VCardDownloadController.php um. Anschließend öffnen wir die kopierte Datei VCardDownloadController.php und ändern diese wie folgt ab:
+
+```php
+<?php
+
+class VCardDownloadController extends Controller
+{
+	protected $viewFileName = "vcarddownload"; //this will be the View that gets the data...
+	protected $loginRequired = true;
+
+
+	public function run()
+	{
+		$this->view->title = "Download";
+		$this->view->username = $this->user->username;
+
+		//TODO
+	}
+
+}
+```
+
+$loginRequired ist auf true gesetzt, da wir nur den Leuten den Download erlauben wollen die überhaupt angemeldet sind.
+
+### Die Schritte 4 bis 8
+
+An der Stelle wo vorher //TODO stand fangen wir jetzt an ein paar Dinge einzufügen. Erstmal prüfen wir ob überhaupt eine id übergeben worden ist, prüfen ob die ID gültig ist, prüfen ob der Nutzer überhaupt Eigentümer der Adresse ist und falls ja die VCard so ausgeben, dass der Browser das als Dateidownload entgegennimmt
+
+```php
+<?php
+
+class VCardDownloadController extends Controller
+{
+	protected $viewFileName = "vcarddownload"; //this will be the View that gets the data...
+	protected $loginRequired = true;
+
+
+	public function run()
+	{
+		$this->view->title = "Download";
+		$this->view->username = $this->user->username;
+
+		$id = (isset($_GET['id'])) ? $_GET['id'] : null;
+
+		if($id === null)
+		{
+			$this->view->noIdError = true;
+		}
+		else
+		{
+			$addressObj = AddressModel::getAddressById($id);
+
+			if($addressObj === null)
+			{
+				$this->view->invalidIdError = true;
+			}
+			else
+			{
+				if($addressObj->userId != $this->user->id)
+				{
+					$this->view->noRightsError = true;
+				}
+				else
+				{
+					//ok, we have an Id - we have a valid Id and the User has the right to access that address
+
+					//lets create the VCard String
+
+					$vCardString = "BEGIN:VCARD\n";
+					$vCardString .= "VERSION:4.0\n";
+
+					$vCardString .= "N:".$addressObj->lastname.";".$addressObj->firstname.";;;\n";
+					$vCardString .= "FN:".$addressObj->firstname." ".$addressObj->lastname."\n";
+					$vCardString .= "FN:".$addressObj->firstname." ".$addressObj->lastname."\n";
+
+					$vCardString .= "ADR;WORK;POSTAL;LABEL=\"".$addressObj->street."\\n".$addressObj->zip." ".$addressObj->city."\"";
+
+					$vCardString .= ":;;".$addressObj->street.";".$addressObj->city.";;".$addressObj->zip.";\n";
+
+					if($addressObj->email)
+					{
+						$vCardString .= "EMAIL:".$addressObj->email."\n";
+					}
+
+					$vCardString .= "REV:".date('c')."\n";
+					$vCardString .= "END:VCARD";
+
+					//now lets think of an amazing Filename:
+
+					$vCardFilename = "VCard".$addressObj->id.".vcf";
+
+					//lets send that thing to the browser
+					header('Content-Type: text/vcard'); //text/vcard is mimetype of vcard
+					header("Content-Transfer-Encoding: Binary");
+					header("Content-disposition: attachment; filename=\"" .$vCardFilename . "\"");
+
+					echo $vCardString;
+					exit();
+
+
+				}
+			}
+		}
+
+	}
+
+}
+```
+
+### Button in der Detailansicht hinzufügen und verlinken
+
+Öffnen der Datei includes/views/index.php
+
+```php
+ <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Name</th>
+                    <th>Vorname</th>
+                    <th>Ort</th>
+                    <th>VCard</th>
+                    <th>Bearbeiten</th>
+                    <th>Löschen</th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php foreach($this->addresses as $address): ?>
+                <tr>
+                    <td><?php echo $address->id; ?></td>
+                    <td><?php echo $address->lastname; ?></td>
+                    <td><?php echo $address->firstname; ?></td>
+                    <td><?php echo $address->city; ?></td>
+                    <td><a href="download?id=<?php echo $address->id; ?>" class="btn btn-primary">Download</a></td>
+                    <td><button class="btn btn-default" data-toggle="modal" data-target="#editModal" data-id="<?php echo $address->id; ?>"><i class="glyphicon glyphicon-pencil"></i> Bearbeiten</button></td>
+                    <td><a class="btn btn-danger triggerDelete" href="api/address/" data-id="<?php echo $address->id; ?>"><i class="glyphicon glyphicon-trash"></i> Löschen</a></td>
+                </tr>
+            <?php endforeach; ?>
+```
+
+Fertig... :-)

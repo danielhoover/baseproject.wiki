@@ -205,6 +205,107 @@ class AddressDetailController extends Controller
 
 Das müsste reichen um den View mit Daten versorgt und das ganze vor fremden Zugriff geschützt zu haben. Als nächstes muss nur noch der View erstellt und irgendwo ein Link auf diesen neue URL gesetzt werden.
 
+Setzen wir zunächst einmal einen Link auf den View. Hierfür eignet sich zum Beispiel die Listenansicht in der Datei includes/views/index.php
+
+```php
+<?php if($this->addresses): ?>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Name</th>
+                    <th>Vorname</th>
+                    <th>Ort</th>
+                    <th>VCard</th>
+                    <th>Bearbeiten</th>
+                    <th>Löschen</th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php foreach($this->addresses as $address): ?>
+                <tr>
+                    <td><?php echo $address->id; ?></td>
+                    <td><?php echo $address->lastname; ?></td>
+                    <td><?php echo $address->firstname; ?></td>
+                    <td><?php echo $address->city; ?></td>
+                    <td><a href="download?id=<?php echo $address->id; ?>" class="btn btn-primary">Download</a></td>
+                    <td><button class="btn btn-default" data-toggle="modal" data-target="#editModal" data-id="<?php echo $address->id; ?>"><i class="glyphicon glyphicon-pencil"></i> Bearbeiten</button></td>
+                    <td><a class="btn btn-danger triggerDelete" href="api/address/" data-id="<?php echo $address->id; ?>"><i class="glyphicon glyphicon-trash"></i> Löschen</a></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+        <?php else: ?>
+                <p>&nbsp;</p>
+                <div class="alert alert-info">Noch keine Adressen vorhanden - Sie können über den Button <strong>Neue Adresse anlegen</strong> eine neue Adresse Ihrer Adressverwaltung hinzufügen.</div>
+        <?php endif; ?>
+```
+
+Fügen wir der Einfachheit halber einen Link ein (denkbar wäre natürlich auch u.a. ein eigener Button) der um das Feld ID geht:
+
+```php
+<?php if($this->addresses): ?>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Name</th>
+                    <th>Vorname</th>
+                    <th>Ort</th>
+                    <th>VCard</th>
+                    <th>Bearbeiten</th>
+                    <th>Löschen</th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php foreach($this->addresses as $address): ?>
+                <tr>
+                    <td><a href="adresse?id=<?php echo $address->id; ?>"><?php echo $address->id; ?></a></td>
+                    <td><?php echo $address->lastname; ?></td>
+                    <td><?php echo $address->firstname; ?></td>
+                    <td><?php echo $address->city; ?></td>
+                    <td><a href="download?id=<?php echo $address->id; ?>" class="btn btn-primary">Download</a></td>
+                    <td><button class="btn btn-default" data-toggle="modal" data-target="#editModal" data-id="<?php echo $address->id; ?>"><i class="glyphicon glyphicon-pencil"></i> Bearbeiten</button></td>
+                    <td><a class="btn btn-danger triggerDelete" href="api/address/" data-id="<?php echo $address->id; ?>"><i class="glyphicon glyphicon-trash"></i> Löschen</a></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+        <?php else: ?>
+                <p>&nbsp;</p>
+                <div class="alert alert-info">Noch keine Adressen vorhanden - Sie können über den Button <strong>Neue Adresse anlegen</strong> eine neue Adresse Ihrer Adressverwaltung hinzufügen.</div>
+        <?php endif; ?>
+```
+Somit kann der Nutzer nun durch klick auf ID zur Detailansicht der Adresse gelangen. Aktuell fehlt aber noch der View adressdetail.php - den werden wir jetzt vereinfacht erstellen. Legen Sie dazu bitte eine Datei includes/views/adressdetail.php mit folgendem Inhalt an:
+
+```php
+<?php
+
+echo $this->header;
+
+?>
+<div id="main" class="addressDetail">
+<?php if($this->address): ?>
+    <h1><?php echo $this->address->firstname; ?> <?php echo $this->address->lastname; ?></h1><br>
+    <span class="street"><?php echo $this->address->street; ?></span><br>
+    <span class="zip"><?php echo $this->address->zip; ?></span><span class="city"><?php echo $this->address->city; ?></span><br>
+    <?php if($this->address->email != ''): ?>
+    <a href="mailto:<?php echo $this->address->email; ?>" class="email"><?php echo $this->address->email; ?></a><br>
+    <?php endif; ?>
+<?php else: ?>
+    <h1>Ungültige Adresse!</h1>
+<?php endif; ?>
+    
+</div>
+<?php
+
+echo $this->footer;
+
+?>
+```
+
+Das ganze kann jetzt natürlich noch per CSS entsprechend gestyled werden sodass es ansprechend aussieht. Sofern Ihnen das wichtig sein sollte können Sie das gerne machen. An dieser Stelle denke ich sollten Sie alleine zurecht kommen.
+
 ## Schritt 3 - Detailansicht um einen Button "[VCard](https://de.wikipedia.org/wiki/VCard) herunterladen" erweitern
 
 Das ist ein stark backendlastiger Schritt. Nachdem die serverseitige Programmierung (also das Backend) erst im vierten Semester gefordert wird können Sie an dieser Stelle aufhören. Sollten Sie allerdings die Aufgabenstellung sehr interessieren dürfen Sie natürlich auch gerne weiterlesen:

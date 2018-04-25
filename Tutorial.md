@@ -3,6 +3,7 @@ Im nun folgenden Tutorial möchte ich Ihnen nahebringen wie Sie diesen Quelltext
 * Im ersten Schritt wollen wir die Adressverwaltung um ein weiteres Feld erweitern - Email. Allerdings wollen wir, dass das Feld Email kein Pflichtfeld ist.
 * Im zweiten Schritt wollen wir, dass es für einen Adressdatensatz eine Detailansicht gibt. (aktuell kann man die Werte nur sehen wenn man auf bearbeiten klickt)
 * Im dritten Schritt erweitern wir die Detailansicht um einen Button "[VCard](https://de.wikipedia.org/wiki/VCard) herunterladen".
+* Im vierten Schritt sehen wir uns an wie Werte von JavaScript grundsätzlich an den Controller übergeben und gespeichert werden können (etwa bei einem Spiel)
 
 ## Schritt 1 - Adressverwaltung um ein weiteres Feld erweitern (Email)
 
@@ -208,6 +209,7 @@ Das müsste reichen um den View mit Daten versorgt und das ganze vor fremden Zug
 Setzen wir zunächst einmal einen Link auf den View. Hierfür eignet sich zum Beispiel die Listenansicht in der Datei includes/views/index.php
 
 ```php
+[...]
 <?php if($this->addresses): ?>
         <table class="table table-striped">
             <thead>
@@ -239,11 +241,13 @@ Setzen wir zunächst einmal einen Link auf den View. Hierfür eignet sich zum Be
                 <p>&nbsp;</p>
                 <div class="alert alert-info">Noch keine Adressen vorhanden - Sie können über den Button <strong>Neue Adresse anlegen</strong> eine neue Adresse Ihrer Adressverwaltung hinzufügen.</div>
         <?php endif; ?>
+[...]
 ```
 
 Fügen wir der Einfachheit halber einen Link ein (denkbar wäre natürlich auch u.a. ein eigener Button) der um das Feld ID geht:
 
 ```php
+[...]
 <?php if($this->addresses): ?>
         <table class="table table-striped">
             <thead>
@@ -275,6 +279,7 @@ Fügen wir der Einfachheit halber einen Link ein (denkbar wäre natürlich auch 
                 <p>&nbsp;</p>
                 <div class="alert alert-info">Noch keine Adressen vorhanden - Sie können über den Button <strong>Neue Adresse anlegen</strong> eine neue Adresse Ihrer Adressverwaltung hinzufügen.</div>
         <?php endif; ?>
+[...]
 ```
 Somit kann der Nutzer nun durch klick auf ID zur Detailansicht der Adresse gelangen. Aktuell fehlt aber noch der View adressdetail.php - den werden wir jetzt vereinfacht erstellen. Legen Sie dazu bitte eine Datei includes/views/adressdetail.php mit folgendem Inhalt an:
 
@@ -304,7 +309,7 @@ echo $this->footer;
 ?>
 ```
 
-Das ganze kann jetzt natürlich noch per CSS entsprechend gestyled werden sodass es ansprechend aussieht. Sofern Ihnen das wichtig sein sollte können Sie das gerne machen. An dieser Stelle denke ich sollten Sie alleine zurecht kommen.
+Fertig! Das ganze kann jetzt natürlich noch per CSS entsprechend gestyled werden sodass es ansprechend aussieht. Sofern Ihnen das wichtig sein sollte können Sie das gerne machen. An dieser Stelle denke ich sollten Sie alleine zurecht kommen.
 
 ## Schritt 3 - Detailansicht um einen Button "[VCard](https://de.wikipedia.org/wiki/VCard) herunterladen" erweitern
 
@@ -469,6 +474,7 @@ class VCardDownloadController extends Controller
 Öffnen der Datei includes/views/index.php
 
 ```php
+[...]
  <thead>
                 <tr>
                     <th>Id</th>
@@ -492,6 +498,168 @@ class VCardDownloadController extends Controller
                     <td><a class="btn btn-danger triggerDelete" href="api/address/" data-id="<?php echo $address->id; ?>"><i class="glyphicon glyphicon-trash"></i> Löschen</a></td>
                 </tr>
             <?php endforeach; ?>
+[...]
 ```
 
 Fertig... :-)
+
+## Schritt 4: Werte von JavaScript grundsätzlich an den Controller übergeben und speichern (etwa bei einem Spiel)
+
+Nehmen wir mal an Sie hätten ein Spiel programmiert. Das Spiel läuft auch soweit. Jetzt wäre es notwendig, dass Sie entsprechend am Ende des Spiels irgendwelche Werte (z.B. NumAttempts und UserScore) an die Datenbank übergeben müssen. Stellen Sie sich dazu vor, dass Sie eine Tabelle Highscore hätten die wie folgt aussieht:
+
+| id        | userid           | score  | attempts  |
+| ----------|------------------| ------ | --------- |
+| 1      | 2 | 400 | 7 |
+| 2      | 2 | 600 | 5 |
+| 3      | 4 | 300 | 9 |
+| 4      | 5 | 760 | 4 |
+
+Folgendes wäre also zu tun:
+
+1. eine Funktion in JavaScript schreiben die die Werte an das Backend schickt und je nachdem ob es geklappt hat darauf reagiert (zum Beispiel auf eine Seite mit den Highscores wechseln)
+2. Im Backend (Controller) die Daten entgegennehmen und an das Model weitergeben und an das Frontend eine Nachricht schicken, dass alles geklappt hat
+3. Eine Methode im Modell schreiben die das entsprechende SQL Statement für die Datenbank generiert und ausführt
+
+Fangen wir also mal damit an, dass wir eine Funktion brauchen die Daten an das Backend schickt. Wir erleichtern uns die Arbeit und nutzen jQuery für den AJAX Request. Sollten Sie Bootstrap 4 nutzen wird standardmäßig eine jQuery Version verwendet (jQuery slim) bei der u.a. AJAX fehlt. Sofern also noch nicht geschehen müssten Sie an der Stelle wo bei Ihnen jQuery eingebunden wird z.B. folgendes:
+
+```html
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+```
+
+durch folgendes ersetzen:
+
+```html
+<script src="http://code.jquery.com/jquery-3.3.1.min.js" integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
+```
+
+Jetzt haben wir auch (u.a.) AJAX als Funktionen in jQuery zur Verfügung.
+
+Nun nehmen wir mal an Sie haben eine Datei game.js in der Ihr Spiel abläuft. Dort gibt es eine Stelle wo das Spiel vorbei ist. Gedanklich in etwa so:
+
+```javascript
+function gameWon(numAttempts, userScore) {
+    //... some awesome stuff happened here before...
+    //... now is the time to save ...
+    //after save change url to scoreboard
+}
+```
+
+Gut. Wir nehmen weiter folgendes an: das Spiel läuft auf der Seite /game und wir haben hierfür einen Controller mit Namen GameController. (denkbar wäre natürlich auch, dass bei Ihnen das Spiel auf der Seite /index mit einem IndexController läuft - oder /wasserhahn mit einem WasserhahnController)
+
+Was wir im Prinzip machen ist Daten mittels JavaScript (unter zuhilfenahme von AJAX) abzuschicken. Stellen Sie sich das einfach so vor, dass Sie über JavaScript in der Lage sind etwas abzuschicken wie Sie das von Formularen her kennen, ohne dass Sie ein Formular dafür brauchen würden.
+
+Schicken wir also die Daten an die Seite **game**
+
+```javascript
+function gameWon(numAttempts, userScore) {
+    //... some awesome stuff happened here before...
+    $.ajax({
+        'url':    'game',
+        'method': 'post',
+        'data':    {'action': 'saveScore', 'attempts': numAttempts, 'score': userScore},
+        'success': function(receivedData) {
+            if(receivedData.result) {
+                //after save change url to scoreboard
+                location.href = 'scoreboard';
+            }
+        }
+    });
+    
+}
+```
+Auch hier ist es so, dass wir dem Backend helfen über die "action" zu sagen was wir wollen. Sonst müsste in das Backend eine Logik implementiert werden die anhand der verschickten Parameter herausfindet was wir ursprünglich geplant hatten.
+
+Jetzt ist es an uns im Backend beim GameController dafür zu sorgen, dass die Daten angenommen werden. Nehmen wir mal folgenden GameController an:
+
+```php
+<?php
+
+class GameController extends Controller
+{
+	protected $viewFileName = "game"; //this will be the View that gets the data...
+	protected $loginRequired = true;
+
+
+	public function run()
+	{
+		$this->view->title = "Game";
+		$this->view->username = $this->user->username;
+
+		//maybe some other awesome stuff that happens here...
+	}
+
+}
+```
+
+Gut, diesen GameController erweitern wir jetzt. Wir wollen, dass die Methode run() schön schlank bleibt. Daher definieren wir eine neue Methode checkForSaveScorePost() die wir mit unserer Erweiterung füttern. Wir tun jetzt auch mal so als könnte unser Model bereits einen Score und Attempts speichern... (implementieren wir im Anschluss)
+
+```php
+<?php
+
+class GameController extends Controller
+{
+	protected $viewFileName = "game"; //this will be the View that gets the data...
+	protected $loginRequired = true;
+
+
+	public function run()
+	{
+		$this->view->title = "Game";
+		$this->view->username = $this->user->username;
+
+		//maybe some other awesome stuff that happens here...
+
+		$this->checkForSaveScorePost();
+	}
+
+	private function checkForSaveScorePost()
+	{
+		if(isset($_POST['action']) && $_POST['action'] == 'saveScore')
+		{
+			$score = $_POST['score'];
+			$attempts = $_POST['attempts'];
+			$userid = $this->user->id;
+
+			//now we need our Model to save the values
+			GameModel::saveScoreAndAttempts($userid, $score, $attempts); //:: ist only working when we define a Method as static. That means one can use the method without instanciating an object
+			//normally we would first make a new object like so:
+			//$gameObj = new GameModel();
+			//$gameObj->saveScoreAndAttempts($userid, $score, $attempts);
+			//but if a method is defined as static - it can be used directly like a function
+
+			//finally send a JSON message that we saved the values...
+			$jsonResponse = new JSON();
+			$jsonResponse->result = true; //this is important, as the frontend expects result true if everything was ok
+			$jsonResponse->setMessage("Saved the values!"); //(optional)
+			$jsonResponse->send();
+		}
+	}
+
+}
+```
+
+Den Controller hätten wir schonmal erledigt. Jetzt muss nur noch das Model um die soeben erfundene statische Methode erweitert werden. (anderfalls gäbe es eine fiese Fehlermeldung, dass es diese Methode gar nicht gibt) Nehmen wir an es gibt eine Model includes/models/GameModel.php
+
+```php
+<?php
+
+class GameModel
+{
+	public static function saveScoreAndAttempts($userid, $score, $attempts)
+	{
+		$db = new Database();
+
+		//prevent SQL Injection:
+		$userid = $db->escapeString($userid);
+		$score = $db->escapeString($score);
+		$attempts = $db->escapeString($attempts);
+
+		$sql = "INSERT INTO game(`userid`,`attempts`,`score`) VALUES('".$userid."','".$score."','".$attempts."')";
+		$db->query($sql);
+	}
+
+	//... and other awesome stuff in the GameModel that we are currently not interessted in...
+}
+```
+
+Fertig. Wenn Sie das ausprobieren sollten jetzt die Werte in der Datenbank gespeichert werden die wir per JavaScript übergeben haben.

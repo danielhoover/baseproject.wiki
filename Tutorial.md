@@ -505,7 +505,7 @@ Fertig... :-)
 
 ## Schritt 4: Werte von JavaScript grundsätzlich an den Controller übergeben und speichern (etwa bei einem Spiel)
 
-Nehmen wir mal an Sie hätten ein Spiel programmiert. Das Spiel läuft auch soweit. Jetzt wäre es notwendig, dass Sie entsprechend am Ende des Spiels irgendwelche Werte (z.B. NumAttempts und UserScore) an die Datenbank übergeben müssen. Stellen Sie sich dazu vor, dass Sie eine Tabelle Highscore hätten die wie folgt aussieht:
+Nehmen wir mal an Sie hätten ein Spiel programmiert. Das Spiel läuft auch soweit. Jetzt wäre es notwendig, dass Sie entsprechend am Ende des Spiels irgendwelche Werte (z.B. NumAttempts und UserScore) an die Datenbank übergeben müssen. Stellen Sie sich dazu vor, dass Sie eine Tabelle **game** hätten die wie folgt aussieht:
 
 | id        | userid           | score  | attempts  |
 | ----------|------------------| ------ | --------- |
